@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📱 Subscription Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+        }
+
+        .subscriptions-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .subscriptions-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .subscriptions-table th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+            color: #2c3e50;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .subscriptions-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: middle;
+        }
+
+        .subscriptions-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .urgent {
+            color: #e74c3c !important;
+            font-weight: bold;
+        }
+
+        .warning {
+            color: #f39c12 !important;
+            font-weight: bold;
+        }
+
+        .price {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border-radius: 15px;
+        }
+
+        .btn-edit {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+        }
+
+        .btn-delete {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .subscriptions-table {
+                font-size: 0.9rem;
+            }
+            
+            .subscriptions-table th,
+            .subscriptions-table td {
+                padding: 10px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">📱 Subscription Tracker</h1>
+            <p class="subtitle">Manage your subscriptions with ease</p>
+        </div>
+
+        <div class="stats-card">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="total-cost">$0.00</div>
+                    <div class="stat-label">Monthly Cost</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="active-count">0</div>
+                    <div class="stat-label">Active Subscriptions</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="upcoming-count">0</div>
+                    <div class="stat-label">Upcoming Bills</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="openAddModal()">+ Add Subscription</button>
+            <button class="btn btn-secondary" onclick="loadSubscriptions()">🔄 Refresh</button>
+        </div>
+
+        <div class="subscriptions-card">
+            <h2 class="card-title">Your Subscriptions</h2>
+            <div id="subscriptions-container">
+                <div class="loading">Loading subscriptions...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="subscriptionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Subscription</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="subscriptionForm">
+                <div class="form-group">
+                    <label for="name">Service Name *</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="price">Price ($) *</label>
+                    <input type="number" id="price" name="price" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="billing_cycle">Billing Cycle *</label>
+                    <select id="billing_cycle" name="billing_cycle" required>
+                        <option value="Weekly">Weekly</option>
+                        <option value="Monthly" selected>Monthly</option>
+                        <option value="Yearly">Yearly</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="start_date">Start Date *</label>
+                    <input type="date" id="start_date" name="start_date" required>
+                </div>
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" name="category">
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Productivity">Productivity</option>
+                        <option value="Cloud Storage">Cloud Storage</option>
+                        <option value="Music">Music</option>
+                        <option value="Video">Video</option>
+                        <option value="Gaming">Gaming</option>
+                        <option value="News">News</option>
+                        <option value="Other" selected>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="notes">Notes</label>
+                    <textarea id="notes" name="notes" placeholder="Additional information..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentEditId = null;
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStats();
+            loadSubscriptions();
+            
+            // Set default date to today
+            document.getElementById('start_date').value = new Date().toISOString().split('T')[0];
+        });
+
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const stats = await response.json();
+                
+                document.getElementById('total-cost').textContent = `$${stats.total_monthly_cost}`;
+                document.getElementById('active-count').textContent = stats.active_subscriptions;
+                document.getElementById('upcoming-count').textContent = stats.upcoming_bills;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function loadSubscriptions() {
+            try {
+                const response = await fetch('/api/subscriptions');
+                const subscriptions = await response.json();
+                
+                const container = document.getElementById('subscriptions-container');
+                
+                if (subscriptions.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <h3>No subscriptions yet</h3>
+                            <p>Add your first subscription to get started!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let tableHTML = `
+                    <table class="subscriptions-table">
+                        <thead>
+                            <tr>
+                                <th>Service Name</th>
+                                <th>Price</th>
+                                <th>Cycle</th>
+                                <th>Next Billing</th>
+                                <th>Days Left</th>
+                                <th>Category</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                subscriptions.forEach(sub => {
+                    const daysLeft = sub.days_until_billing;
+                    const urgencyClass = daysLeft <= 3 ? 'urgent' : daysLeft <= 7 ? 'warning' : '';
+                    
+                    tableHTML += `
+                        <tr>
+                            <td>${sub.name}</td>
+                            <td class="price">$${sub.price.toFixed(2)}</td>
+                            <td>${sub.billing_cycle}</td>
+                            <td>${sub.next_billing}</td>
+                            <td class="${urgencyClass}">${daysLeft} days</td>
+                            <td>${sub.category}</td>
+                            <td class="actions">
+                                <button class="btn btn-small btn-edit" onclick="editSubscription('${sub.id}')">Edit</button>
+                                <button class="btn btn-small btn-delete" onclick="deleteSubscription('${sub.id}')">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                tableHTML += '</tbody></table>';
+                container.innerHTML = tableHTML;
+            } catch (error) {
+                console.error('Error loading subscriptions:', error);
+                document.getElementById('subscriptions-container').innerHTML = 
+                    '<div class="empty-state"><h3>Error loading subscriptions</h3></div>';
+            }
+        }
+
+        function openAddModal() {
+            currentEditId = null;
+            document.getElementById('modalTitle').textContent = 'Add Subscription';
+            document.getElementById('subscriptionForm').reset();
+            document.getElementById('start_date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('subscriptionModal').style.display = 'block';
+        }
+
+        async function editSubscription(id) {
+            try {
+                const response = await fetch('/api/subscriptions');
+                const subscriptions = await response.json();
+                const subscription = subscriptions.find(sub => sub.id === id);
+                
+                if (subscription) {
+                    currentEditId = id;
+                    document.getElementById('modalTitle').textContent = 'Edit Subscription';
+                    document.getElementById('name').value = subscription.name;
+                    document.getElementById('price').value = subscription.price;
+                    document.getElementById('billing_cycle').value = subscription.billing_cycle;
+                    document.getElementById('start_date').value = subscription.start_date;
+                    document.getElementById('category').value = subscription.category;
+                    document.getElementById('notes').value = subscription.notes || '';
+                    document.getElementById('subscriptionModal').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading subscription:', error);
+                alert('Error loading subscription details');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('subscriptionModal').style.display = 'none';
+            currentEditId = null;
+        }
+
+        async function deleteSubscription(id) {
+            if (confirm('Are you sure you want to delete this subscription?')) {
+                try {
+                    const response = await fetch(`/api/subscriptions/${id}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    if (response.ok) {
+                        loadStats();
+                        loadSubscriptions();
+                    } else {
+                        alert('Error deleting subscription');
+                    }
+                } catch (error) {
+                    console.error('Error deleting subscription:', error);
+                    alert('Error deleting subscription');
+                }
+            }
+        }
+
+        document.getElementById('subscriptionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            
+            try {
+                let response;
+                if (currentEditId) {
+                    response = await fetch(`/api/subscriptions/${currentEditId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    });
+                } else {
+                    response = await fetch('/api/subscriptions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    });
+                }
+                
+                if (response.ok) {
+                    closeModal();
+                    loadStats();
+                    loadSubscriptions();
+                } else {
+                    const error = await response.json();
+                    alert(error.error || 'Error saving subscription');
+                }
+            } catch (error) {
+                console.error('Error saving subscription:', error);
+                alert('Error saving subscription');
+            }
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('subscriptionModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>

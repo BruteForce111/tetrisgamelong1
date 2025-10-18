@@ -1,0 +1,12 @@
+# Subscription Tracker Requirements
+# Web-based version using Flask
+
+Flask==2.3.3
+Werkzeug==2.3.7
+
+# Python 3.7+ required for:
+# - Flask (web framework)
+# - json (data persistence)
+# - datetime (date calculations)
+# - typing (type hints)
+# - os (file operations)
